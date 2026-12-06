@@ -1,22 +1,28 @@
-from extensions import db
+from backend.extensions import db
 
 
-book_authors = db.Table(
+class BookAuthor(db.Model):
 
-    "book_authors",
+    __tablename__ = "book_authors"
 
-    db.Column(
-        "book_id",
+    book_id = db.Column(
         db.Integer,
         db.ForeignKey("books.book_id"),
         primary_key=True
-    ),
+    )
 
-    db.Column(
-        "author_id",
+    author_id = db.Column(
         db.Integer,
         db.ForeignKey("authors.author_id"),
         primary_key=True
     )
 
-)
+    book = db.relationship(
+        "Book",
+        back_populates="authors"
+    )
+
+    author = db.relationship(
+        "Author",
+        back_populates="books"
+    )

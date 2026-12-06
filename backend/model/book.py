@@ -1,4 +1,4 @@
-from extensions import db
+from backend.extensions import db
 
 
 class Book(db.Model):
@@ -26,25 +26,21 @@ class Book(db.Model):
 
     publication_year = db.Column(db.Integer)
 
-    __table_args__ = (
-        db.Index("idx_book_title", "title"),
-        db.Index("idx_book_category", "category_id"),
-    )
-
     category = db.relationship(
         "Category",
         back_populates="books"
     )
 
     authors = db.relationship(
-        "Author",
-        secondary="book_authors",
-        back_populates="books"
+        "BookAuthor",
+        back_populates="book",
+        cascade="all, delete-orphan"
     )
 
     copies = db.relationship(
         "BookCopy",
-        back_populates="book"
+        back_populates="book",
+        cascade="all, delete-orphan"
     )
 
     def __repr__(self):

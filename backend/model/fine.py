@@ -1,4 +1,4 @@
-from extensions import db
+from backend.extensions import db
 
 
 class Fine(db.Model):
@@ -29,14 +29,14 @@ class Fine(db.Model):
         default="Pending"
     )
 
-    __table_args__ = (
-        db.CheckConstraint("fine_amount >= 0"),
-    )
-
     borrowing = db.relationship(
         "Borrowing",
         back_populates="fine"
     )
 
-    def __repr__(self):
-        return f"<Fine {self.fine_amount}>"
+    __table_args__ = (
+        db.CheckConstraint(
+            "fine_amount >= 0",
+            name="check_fine_amount"
+        ),
+    )

@@ -1,4 +1,4 @@
-from extensions import db
+from backend.extensions import db
 
 
 class BookCopy(db.Model):
@@ -26,11 +26,6 @@ class BookCopy(db.Model):
     copy_status = db.Column(
         db.Enum("Available", "Unavailable"),
         default="Available"
-    )
-
-    __table_args__ = (
-        db.Index("idx_copy_book", "book_id"),
-        db.Index("idx_copy_status", "copy_status"),
     )
 
     book = db.relationship(

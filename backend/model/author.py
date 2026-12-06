@@ -1,10 +1,13 @@
-from extensions import db
+from backend.extensions import db
 
 
 class Author(db.Model):
 
     __tablename__ = "authors"
 
+    #TODO : Make this variable immutable for runtime.
+    #TODO : Explore way to generate unique author id for
+    # onboarding the author.
     author_id = db.Column(
         db.Integer,
         primary_key=True,
@@ -13,17 +16,14 @@ class Author(db.Model):
 
     author_name = db.Column(
         db.String(100),
-        nullable=False
-    )
-
-    __table_args__ = (
-        db.Index("idx_author_name", "author_name"),
+        nullable=False,
+        index=True
     )
 
     books = db.relationship(
-        "Book",
-        secondary="book_authors",
-        back_populates="authors"
+        "BookAuthor",
+        back_populates="author",
+        cascade="all, delete-orphan"
     )
 
     def __repr__(self):
