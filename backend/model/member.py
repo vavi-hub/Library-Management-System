@@ -1,4 +1,4 @@
-from extensions import db
+from backend.extensions import db
 
 
 class Member(db.Model):
@@ -23,19 +23,26 @@ class Member(db.Model):
     )
 
     created_at = db.Column(
-        db.TIMESTAMP,
+        db.DateTime,
         server_default=db.func.current_timestamp()
     )
 
-    __table_args__ = (
-        db.CheckConstraint("age IS NULL OR age > 0"),
-        db.Index("idx_member_name", "name"),
-        db.Index("idx_member_type", "member_type"),
+    user = db.relationship(
+        "User",
+        back_populates="member",
+        uselist=False
     )
 
     borrowings = db.relationship(
         "Borrowing",
         back_populates="member"
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "age IS NULL OR age > 0",
+            name="check_member_age"
+        ),
     )
 
     def __repr__(self):

@@ -1,4 +1,4 @@
-from extensions import db
+from backend.extensions import db
 
 
 class Borrowing(db.Model):
@@ -28,35 +28,11 @@ class Borrowing(db.Model):
         db.ForeignKey("librarians.librarian_id")
     )
 
-    checkout_date = db.Column(
-        db.Date,
-        nullable=False
-    )
+    checkout_date = db.Column(db.Date, nullable=False)
 
-    due_date = db.Column(
-        db.Date,
-        nullable=False
-    )
+    due_date = db.Column(db.Date, nullable=False)
 
-    return_date = db.Column(
-        db.Date,
-        default=None
-    )
-
-    __table_args__ = (
-        db.CheckConstraint(
-            "due_date >= checkout_date"
-        ),
-
-        db.CheckConstraint(
-            "return_date IS NULL OR return_date >= checkout_date"
-        ),
-
-        db.Index("idx_borrowing_member", "member_id"),
-        db.Index("idx_borrowing_copy", "copy_id"),
-        db.Index("idx_borrowing_due_date", "due_date"),
-        db.Index("idx_borrowing_return_date", "return_date"),
-    )
+    return_date = db.Column(db.Date, nullable=True)
 
     member = db.relationship(
         "Member",
@@ -79,5 +55,26 @@ class Borrowing(db.Model):
         uselist=False
     )
 
-    def __repr__(self):
-        return f"<Borrowing {self.borrowing_id}>"
+    __table_args__ = (
+        db.CheckConstraint(
+            "due_date >= checkout_date",
+            name="check_due_date"
+        ),
+        db.CheckConstraint(
+            "return_date IS NULL OR return_date >= checkout_date",
+            name="check_return_date"
+        ),
+    )
+
+    @property
+    def status(self):
+
+        from datetime import date
+
+        if self.return_date:
+            return "Returned"
+
+        if self.due_date < date.today():
+            return "Overdue"
+
+        return "Borrowed"

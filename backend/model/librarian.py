@@ -1,4 +1,4 @@
-from extensions import db
+from backend.extensions import db
 
 
 class Librarian(db.Model):
@@ -22,6 +22,12 @@ class Librarian(db.Model):
     contact = db.Column(db.String(15))
 
     email = db.Column(db.String(100), unique=True)
+
+    user = db.relationship(
+        "User",
+        back_populates="librarian",
+        uselist=False
+    )
 
     borrowings = db.relationship(
         "Borrowing",
