@@ -1,15 +1,25 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+    BookOpen,
+    Eye,
+    EyeOff,
+    Library,
+    LockKeyhole,
+    UserRound,
+    ArrowRight,
+    AlertCircle,
+} from "lucide-react";
+
 import { useAuth } from "../../hooks/useAuth";
 
 const Login = () => {
-
     const navigate = useNavigate();
     const { login } = useAuth();
 
     const [formData, setFormData] = useState({
         username: "",
-        password: ""
+        password: "",
     });
 
     const [error, setError] = useState("");
@@ -21,13 +31,12 @@ const Login = () => {
 
         setFormData((previousData) => ({
             ...previousData,
-            [name]: value
+            [name]: value,
         }));
     };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-
         setError("");
 
         if (!formData.username.trim() || !formData.password) {
@@ -48,11 +57,11 @@ const Login = () => {
             const dashboardRoutes = {
                 admin: "/admin/dashboard",
                 librarian: "/librarian/dashboard",
-                member: "/member/dashboard"
+                member: "/member/dashboard",
             };
 
             navigate(dashboardRoutes[role] || "/unauthorized", {
-                replace: true
+                replace: true,
             });
 
         } catch (error) {
@@ -66,54 +75,183 @@ const Login = () => {
     };
 
     return (
-        <div>
-            <h1>Library Management System</h1>
-            <h2>Login</h2>
+        <div className="auth-page">
 
-            <form onSubmit={handleSubmit}>
+            {/* Left Welcome Section */}
+            <div className="auth-welcome">
 
-                <div>
-                    <label htmlFor="username">Username</label>
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        value={formData.username}
-                        onChange={handleChange}
-                        placeholder="Enter your username"
-                        autoComplete="username"
-                    />
+                <div className="auth-brand">
+                    <div className="auth-brand-icon">
+                        <Library size={28} />
+                    </div>
+
+                    <span>Library Management System</span>
                 </div>
 
-                <div>
-                    <label htmlFor="password">Password</label>
-                    <input
-                        type={showPassword ? "text" : "password"}
-                        id="password"
-                        name="password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        placeholder="Enter your password"
-                        autoComplete="current-password"
-                    />
+                <div className="auth-welcome-content">
+                    <div className="auth-illustration">
+                        <BookOpen size={90} strokeWidth={1.3} />
+                    </div>
 
-                    <button
-                        type="button"
-                        onClick={() => setShowPassword((previous) => !previous)}
-                    >
-                        {showPassword ? "Hide" : "Show"}
-                    </button>
+                    <h1>
+                        Your Library,
+                        <br />
+                        <span>One Click Away.</span>
+                    </h1>
+
+                    <p>
+                        Access your library workspace to manage books,
+                        members, borrowings, and more.
+                    </p>
+
+                    <div className="auth-features">
+                        <div>
+                            <BookOpen size={18} />
+                            <span>Manage library resources</span>
+                        </div>
+
+                        <div>
+                            <UsersIcon />
+                            <span>Organize member records</span>
+                        </div>
+
+                        <div>
+                            <LockKeyhole size={18} />
+                            <span>Role-based secure access</span>
+                        </div>
+                    </div>
                 </div>
 
-                {error && <p role="alert">{error}</p>}
+                <div className="auth-welcome-footer">
+                    Library Management System
+                </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Logging in..." : "Login"}
-                </button>
+            </div>
 
-            </form>
+            {/* Right Login Section */}
+            <div className="auth-form-section">
+
+                <div className="auth-form-container">
+
+                    <div className="auth-mobile-brand">
+                        <Library size={30} />
+                        <span>Library Management System</span>
+                    </div>
+
+                    <div className="auth-heading">
+                        <h2>Welcome Back!</h2>
+                        <p>
+                            Enter your credentials to access your account.
+                        </p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="auth-form">
+
+                        {/* Username */}
+                        <div className="auth-input-group">
+                            <label htmlFor="username">
+                                Username
+                            </label>
+
+                            <div className="auth-input-wrapper">
+                                <UserRound size={19} />
+
+                                <input
+                                    type="text"
+                                    id="username"
+                                    name="username"
+                                    value={formData.username}
+                                    onChange={handleChange}
+                                    placeholder="Enter your username"
+                                    autoComplete="username"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Password */}
+                        <div className="auth-input-group">
+                            <label htmlFor="password">
+                                Password
+                            </label>
+
+                            <div className="auth-input-wrapper">
+                                <LockKeyhole size={19} />
+
+                                <input
+                                    type={
+                                        showPassword ? "text" : "password"
+                                    }
+                                    id="password"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    placeholder="Enter your password"
+                                    autoComplete="current-password"
+                                />
+
+                                <button
+                                    type="button"
+                                    className="password-toggle"
+                                    onClick={() =>
+                                        setShowPassword((previous) => !previous)
+                                    }
+                                    aria-label={
+                                        showPassword
+                                            ? "Hide password"
+                                            : "Show password"
+                                    }
+                                >
+                                    {showPassword ? (
+                                        <EyeOff size={19} />
+                                    ) : (
+                                        <Eye size={19} />
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Error Message */}
+                        {error && (
+                            <div className="auth-error" role="alert">
+                                <AlertCircle size={18} />
+                                <span>{error}</span>
+                            </div>
+                        )}
+
+                        {/* Login Button */}
+                        <button
+                            type="submit"
+                            className="auth-submit-button"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                "Logging in..."
+                            ) : (
+                                <>
+                                    Sign In
+                                    <ArrowRight size={18} />
+                                </>
+                            )}
+                        </button>
+
+                    </form>
+
+                    <div className="auth-bottom-text">
+                        <LockKeyhole size={15} />
+                        <span>Your account is protected by secure authentication.</span>
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
     );
 };
+
+// Small icon component.
+const UsersIcon = () => (
+    <UserRound size={18} />
+);
 
 export default Login;

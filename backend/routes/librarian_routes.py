@@ -43,6 +43,30 @@ def dashboard():
         }
     }), 200
 
+# ---------------- VIEW MEMBERS ----------------
+
+@librarian_bp.route("/members", methods=["GET"])
+@role_required("librarian")
+def get_members():
+
+    members = Member.query.order_by(Member.name.asc()).all()
+
+    result = []
+
+    for member in members:
+        result.append({
+            "member_id": member.member_id,
+            "member_code": member.member_code,
+            "name": member.name,
+            "contact": member.contact,
+            "email": member.email,
+            "member_type": member.member_type
+        })
+
+    return jsonify({
+        "success": True,
+        "members": result
+    }), 200
 
 # ---------------- VIEW BOOKS ----------------
 
@@ -256,7 +280,7 @@ def get_borrowings():
             "member_id": borrowing.member_id,
             "member_name": borrowing.member.name,
             "copy_id": borrowing.copy_id,
-            "book_title": borrowing.book_copy.book.title,
+            "book_title": borrowing.copy.book.title,
             "checkout_date": borrowing.checkout_date.isoformat(),
             "due_date": borrowing.due_date.isoformat(),
             "return_date": (

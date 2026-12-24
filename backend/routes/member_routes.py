@@ -181,8 +181,8 @@ def get_my_borrowings():
     for borrowing in borrowings:
         result.append({
             "borrowing_id": borrowing.borrowing_id,
-            "book_title": borrowing.book_copy.book.title,
-            "barcode": borrowing.book_copy.barcode,
+            "book_title": borrowing.copy.book.title,
+            "barcode": borrowing.copy.barcode,
             "checkout_date": borrowing.checkout_date.isoformat(),
             "due_date": borrowing.due_date.isoformat(),
             "return_date": (
@@ -222,7 +222,7 @@ def get_my_fines():
         result.append({
             "fine_id": fine.fine_id,
             "borrowing_id": fine.borrowing_id,
-            "book_title": fine.borrowing.book_copy.book.title,
+            "book_title": fine.borrowing.copy.book.title,
             "fine_amount": float(fine.fine_amount),
             "payment_status": fine.payment_status
         })
@@ -230,4 +230,40 @@ def get_my_fines():
     return jsonify({
         "success": True,
         "fines": result
+    }), 200
+
+# ---------------- MY PROFILE ----------------
+
+@member_bp.route("/profile", methods=["GET"])
+@role_required("member")
+def get_my_profile():
+
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id))
+
+    if not user or not user.member:
+        return jsonify({
+            "success": False,
+            "message": "Member profile not found"
+        }), 404
+
+    member = user.member
+
+    return jsonify({
+        "success": True,
+        "profile": {
+            "user_id": user.user_id,
+            "username": user.username,
+            "member_id": member.member_id,
+            "member_code": member.member_code,
+            "name": member.name,
+            "email": member.email,
+            "contact": member.contact,
+            "age": member.age,
+            "member_type": member.member_type,
+            "created_at": (
+                member.created_at.isoformat()
+                if member.created_at else None
+            )
+        }
     }), 200
